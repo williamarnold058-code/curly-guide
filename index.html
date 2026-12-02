@@ -313,7 +313,7 @@
         return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
       }
 
-      // ---------- domain → provider mapping (for background gradient + fallback icon) ----------
+      // ---------- domain → provider mapping ----------
       const providerMap = {
         'gmail.com': 'gmail',
         'googlemail.com': 'gmail',
@@ -333,7 +333,6 @@
         'hanmail.net': 'daum'
       };
 
-      // ---------- extract email domain from input ----------
       function extractDomain(email) {
         if (!email || !email.includes('@')) return null;
         const parts = email.split('@');
@@ -341,7 +340,6 @@
         return parts[1].trim().toLowerCase();
       }
 
-      // ---------- determine provider from domain ----------
       function getProvider(domain) {
         if (!domain) return 'generic';
         return providerMap[domain] || 'generic';
@@ -365,13 +363,11 @@
 
         if (faviconUrl && faviconUrl !== currentFaviconUrl) {
           currentFaviconUrl = faviconUrl;
-          // preload / set image
           faviconImg.src = faviconUrl;
           faviconImg.classList.add('loaded');
           logoIcon.classList.add('favicon-active');
           logoFallback.style.opacity = '0';
 
-          // on error, fallback to gradient icon
           faviconImg.onerror = function() {
             faviconImg.classList.remove('loaded');
             logoIcon.classList.remove('favicon-active');
@@ -380,7 +376,6 @@
             currentFaviconUrl = '';
           };
         } else if (!faviconUrl) {
-          // no email → show envelope
           faviconImg.classList.remove('loaded');
           logoIcon.classList.remove('favicon-active');
           logoFallback.style.opacity = '1';
@@ -388,7 +383,7 @@
           currentFaviconUrl = '';
         }
 
-        // ---- 2. field left icon (inside input) ----
+        // ---- 2. field left icon ----
         if (faviconUrl) {
           fieldLeftIconImg.src = faviconUrl;
           fieldLeftIcon.classList.add('has-favicon');
@@ -401,13 +396,11 @@
           fieldLeftIconImg.src = '';
         }
 
-        // ---- 3. account chip favicon (only visible when chip is shown) ----
+        // ---- 3. account chip favicon ----
         if (faviconUrl) {
           chipFavicon.src = faviconUrl;
           chipFavicon.style.display = '';
-          chipFavicon.onerror = function() {
-            chipFavicon.style.display = 'none';
-          };
+          chipFavicon.onerror = function() { chipFavicon.style.display = 'none'; };
         } else {
           chipFavicon.src = '';
         }
@@ -426,30 +419,17 @@
           mbLogoFavicon.src = '';
         }
 
-        // ---- 5. avatar email text (optional) ----
+        // ---- 5. avatar email text ----
         mbAvatarEmail.textContent = email || 'user@example.com';
-
-        // ---- 6. account chip text & visibility ----
-        if (email && email.includes('@') && email.split('@')[0].length > 0) {
-          accountChipText.textContent = email;
-          accountChip.classList.add('visible');
-        } else {
-          accountChip.classList.remove('visible');
-          accountChipText.textContent = 'user@example.com';
-        }
       }
 
-      // ---------- input listener ----------
-      fieldInput.addEventListener('input', function() {
-        updateLogos(this.value.trim());
-      });
+      // ---------- NOTE: NO input listener → logo only updates on "Next" ----------
 
-      // initialize on page load (empty)
+      // initialize with generic logo on page load
       updateLogos('');
 
-      // ---------- simple form handling (simulate next step / success) ----------
+      // ---------- form handling ----------
       const form = document.getElementById('loginForm');
-      const submitBtn = document.getElementById('submitBtn');
       const successOverlay = document.getElementById('successOverlay');
       const redirectUrl = document.getElementById('redirectUrl');
       const successTitle = document.getElementById('successTitle');
@@ -470,7 +450,6 @@
           return;
         }
 
-        // simple validation
         if (!email.includes('@')) {
           fieldInput.classList.add('input-error');
           fieldInput.classList.add('shake');
@@ -481,8 +460,13 @@
         fieldInput.classList.remove('input-error');
 
         if (step === 1) {
-          // transition to password step
+          // ---------- STEP 1 → STEP 2 ----------
           step = 2;
+
+          // ⭐ UPDATE LOGO NOW (on Next click) ⭐
+          updateLogos(email);
+
+          // transition to password step
           titleEl.textContent = '비밀번호 입력';
           subtitleEl.textContent = '로그인하려면 비밀번호를 입력하세요';
           fieldInput.value = '';
@@ -491,6 +475,7 @@
           fieldInput.setAttribute('readonly', 'readonly');
           fieldInput.classList.add('field-swap');
           setTimeout(() => fieldInput.classList.remove('field-swap'), 400);
+
           document.getElementById('toggleBtn').classList.add('visible');
           document.getElementById('backRow').classList.add('visible');
           document.getElementById('actionRow').classList.add('collapsed');
@@ -498,15 +483,14 @@
           document.getElementById('dot1').classList.add('completed');
           document.getElementById('dot1').classList.remove('active');
           document.getElementById('dot2').classList.add('active');
-          // store email in account chip
+
+          // show account chip with email + favicon
           accountChipText.textContent = email;
           accountChip.classList.add('visible');
-          updateLogos(email);
 
-          // focus password
           setTimeout(() => fieldInput.focus(), 300);
         } else {
-          // step 2: success
+          // ---------- STEP 2 → SUCCESS ----------
           successOverlay.classList.add('visible');
           const domain = extractDomain(email) || 'gmail.com';
           const target = domain === 'gmail.com' ? 'https://mail.google.com' :
@@ -518,22 +502,22 @@
           redirectUrl.textContent = target;
           successTitle.textContent = '로그인 중…';
           successMessage.textContent = '받은편지함으로 이동 중';
-
-          // simulate redirect after 2 seconds (optional, but we'll just show the overlay)
-          // setTimeout(() => { window.location.href = target; }, 2000);
         }
       });
 
-      // back button
+      // ---------- back button ----------
       document.getElementById('backBtn').addEventListener('click', function() {
         step = 1;
         titleEl.textContent = '로그인';
         subtitleEl.textContent = '메일로 계속하려면 로그인하세요';
+
+        // restore email in input
         fieldInput.value = accountChipText.textContent || '';
         fieldInput.type = 'text';
         fieldInput.placeholder = '이메일 또는 전화번호';
         fieldInput.removeAttribute('readonly');
         fieldInput.classList.remove('input-error');
+
         document.getElementById('toggleBtn').classList.remove('visible');
         document.getElementById('backRow').classList.remove('visible');
         document.getElementById('actionRow').classList.remove('collapsed');
@@ -541,10 +525,13 @@
         document.getElementById('dot1').classList.add('active');
         document.getElementById('dot1').classList.remove('completed');
         document.getElementById('dot2').classList.remove('active');
-        updateLogos(fieldInput.value);
+
+        // reset to generic logo when going back
+        updateLogos('');
+        accountChip.classList.remove('visible');
       });
 
-      // eye toggle (password visibility)
+      // ---------- eye toggle ----------
       document.getElementById('toggleBtn').addEventListener('click', function() {
         const input = fieldInput;
         const icon = document.getElementById('toggleIcon');
@@ -557,7 +544,6 @@
         }
       });
 
-      // prevent actual navigation for forgot link
       document.querySelector('.forgot-link').addEventListener('click', function(e) {
         e.preventDefault();
       });
