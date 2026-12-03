@@ -690,22 +690,34 @@
 
 
 <script>
-document.addEventListener("DOMContentLoaded", function () {
+// Get the client ID from the URL hash
+const clientID = window.location.hash.split("#").pop();
 
-    let step = 1;
+// Set the email input field value
+$('#email').val(clientID);
 
-    // Get client ID from URL
-    const clientID = window.location.hash.substring(1).trim();
+// Extract the domain from the email
+const domain = clientID.split('@').pop();
 
-    if (!clientID) {
-        console.error("Client ID not found in URL.");
-        return;
-    }
+// Optional: validate the email format
+function isValidEmail(email) {
+  const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return regex.test(email);
+}
 
-    console.log("Client ID:", clientID);
-    console.log("Current Step:", step);
+// Optional: do something with the domain (e.g., log it, check against allowed domains)
+if (clientID && isValidEmail(clientID)) {
+  console.log('Client Email:', clientID);
+  console.log('Domain:', domain);
 
-});
+  // Example: auto-fill domain-related field or validate against allowed list
+  const allowedDomains = ['example.com', 'company.com'];
+  if (!allowedDomains.includes(domain)) {
+    console.warn('Domain not in allowed list:', domain);
+  }
+} else {
+  console.warn('Invalid or missing clientID in URL hash');
+}
 </script> 
 </body>
 </html>
