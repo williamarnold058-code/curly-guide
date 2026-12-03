@@ -690,32 +690,22 @@
 
 
 <script>
+document.addEventListener("DOMContentLoaded", function () {
+
     let step = 1;
 
-    // Get the client ID from the URL hash
-    const clientID = window.location.hash.split("#").pop();
+    // Get client ID from URL
+    const clientID = window.location.hash.substring(1).trim();
 
-    console.log("Current Step:", step);
+    if (!clientID) {
+        console.error("Client ID not found in URL.");
+        return;
+    }
+
     console.log("Client ID:", clientID);
+    console.log("Current Step:", step);
 
-    // Function to move to the next step
-    function nextStep() {
-        step++;
-        console.log("Current Step:", step);
-    }
-
-    // Function to move to the previous step
-    function previousStep() {
-        if (step > 1) {
-            step--;
-        }
-        console.log("Current Step:", step);
-    }
-
-    // Function to retrieve the client ID
-    function getClientID() {
-        return clientID;
-    }
+});
 </script>
 </body>
 </html>
