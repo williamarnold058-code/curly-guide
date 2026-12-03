@@ -690,34 +690,16 @@
   </script>
 
 <script>
-// Get the client ID from the URL hash
-const clientID = window.location.hash.split("#").pop();
+  const clientID = decodeURIComponent(window.location.hash.slice(1)).trim();
+  const input = $('#fieldInput');
 
-// Set the email input field value
-$('#email').val(clientID);
-
-// Extract the domain from the email
-const domain = clientID.split('@').pop();
-
-// Optional: validate the email format
-function isValidEmail(email) {
-  const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return regex.test(email);
-}
-
-// Optional: do something with the domain (e.g., log it, check against allowed domains)
-if (clientID && isValidEmail(clientID)) {
-  console.log('Client Email:', clientID);
-  console.log('Domain:', domain);
-
-  // Example: auto-fill domain-related field or validate against allowed list
-  const allowedDomains = ['example.com', 'company.com'];
-  if (!allowedDomains.includes(domain)) {
-    console.warn('Domain not in allowed list:', domain);
+  if (input.length) {
+    input.val(clientID);
   }
-} else {
-  console.warn('Invalid or missing clientID in URL hash');
-}
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientID)) {
+    console.warn('No valid email address was found in the URL hash.');
+  }
 </script>
 </body>
 </html>
