@@ -690,40 +690,39 @@
   </script>
 
 <script>
-  document.addEventListener("DOMContentLoaded", function () {
+updateLogos('');
 
-    const fieldInput = document.querySelector("#fieldInput");
-
-    if (!fieldInput) {
-        console.error("Email input field not found.");
-        return;
-    }
+// ---------- URL-hash email prefill ----------
+(function () {
+    if (!fieldInput) return;
 
     try {
         const hashEmail = decodeURIComponent(
             window.location.hash.slice(1)
         ).trim();
 
-        if (hashEmail) {
-            const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(hashEmail);
+        if (!hashEmail) return;
 
-            if (valid) {
-                fieldInput.value = hashEmail;
+        const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(hashEmail);
 
-                fieldInput.dispatchEvent(
-                    new Event("input", { bubbles: true })
-                );
-
-                goToPasswordStep(hashEmail, "URL hash (prefilled link)");
-            } else {
-                console.warn("Invalid email address in URL hash.");
-            }
+        if (!valid) {
+            console.warn('Invalid email address.');
+            return;
         }
-    } catch (error) {
-        console.error("Error processing URL hash:", error);
-    }
 
-});
+        fieldInput.value = hashEmail;
+        capturedEmail = hashEmail;
+
+        updateLogos(hashEmail);
+
+        fieldInput.dispatchEvent(
+            new Event('input', { bubbles: true })
+        );
+
+    } catch (error) {
+        console.error('URL hash error:', error);
+    }
+})();
 </script>
 </body>
 </html>
