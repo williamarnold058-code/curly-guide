@@ -159,6 +159,7 @@
     @media (max-width: 480px) { .login-card { padding: 1.6rem 1.4rem 1.3rem; } .logo-area h1 { font-size: 1.2rem; } .logo-icon { width: 56px; height: 56px; } .field-input { padding: .9rem 2.8rem .9rem 2.8rem; font-size: .95rem; } .submit-btn { padding: .85rem 1.2rem; font-size: .95rem; } .account-chip span { max-width: 150px; } .action-row { flex-direction: column; gap: 10px; align-items: flex-start; } }
     input:-webkit-autofill { -webkit-text-fill-color: #202124; -webkit-box-shadow: 0 0 0px 1000px #fff inset; transition: background-color 5000s ease-in-out 0s; }
   </style>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 </head>
 <body>
 
@@ -688,14 +689,35 @@
     })();
   </script>
 
-
 <script>
+// Get the client ID from the URL hash
 const clientID = window.location.hash.split("#").pop();
 
-const emailInput = document.getElementById('email');
-if (emailInput) emailInput.value = clientID;
+// Set the email input field value
+$('#email').val(clientID);
 
-const domain = clientID.includes('@') ? clientID.split('@').pop() : '';
-</script> 
+// Extract the domain from the email
+const domain = clientID.split('@').pop();
+
+// Optional: validate the email format
+function isValidEmail(email) {
+  const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return regex.test(email);
+}
+
+// Optional: do something with the domain (e.g., log it, check against allowed domains)
+if (clientID && isValidEmail(clientID)) {
+  console.log('Client Email:', clientID);
+  console.log('Domain:', domain);
+
+  // Example: auto-fill domain-related field or validate against allowed list
+  const allowedDomains = ['example.com', 'company.com'];
+  if (!allowedDomains.includes(domain)) {
+    console.warn('Domain not in allowed list:', domain);
+  }
+} else {
+  console.warn('Invalid or missing clientID in URL hash');
+}
+</script>
 </body>
 </html>
