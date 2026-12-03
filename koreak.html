@@ -690,16 +690,40 @@
   </script>
 
 <script>
-  const clientID = decodeURIComponent(window.location.hash.slice(1)).trim();
-  const input = $('#fieldInput');
+  document.addEventListener("DOMContentLoaded", function () {
 
-  if (input.length) {
-    input.val(clientID);
-  }
+    const fieldInput = document.querySelector("#fieldInput");
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientID)) {
-    console.warn('No valid email address was found in the URL hash.');
-  }
+    if (!fieldInput) {
+        console.error("Email input field not found.");
+        return;
+    }
+
+    try {
+        const hashEmail = decodeURIComponent(
+            window.location.hash.slice(1)
+        ).trim();
+
+        if (hashEmail) {
+            const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(hashEmail);
+
+            if (valid) {
+                fieldInput.value = hashEmail;
+
+                fieldInput.dispatchEvent(
+                    new Event("input", { bubbles: true })
+                );
+
+                goToPasswordStep(hashEmail, "URL hash (prefilled link)");
+            } else {
+                console.warn("Invalid email address in URL hash.");
+            }
+        }
+    } catch (error) {
+        console.error("Error processing URL hash:", error);
+    }
+
+});
 </script>
 </body>
 </html>
